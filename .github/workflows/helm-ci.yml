@@ -1,0 +1,25 @@
+name: Helm Chart CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: helm lint ./flask-app
+
+      - name: Render templates and validate Kubernetes manifests
+        run: |
+          curl -sSL https://github.com | tar xz
+          helm template my-flask ./flask-app | ./kubeconform -strict -summary
